@@ -61,6 +61,10 @@
   --navy-foreground: oklch(1.0000 0 0);
   --ink: oklch(0.2177 0.0356 251.2935);
   --ink-foreground: oklch(1.0000 0 0);
+  /* Partner brand (Xolace promo ribbon), taken from the Xolace wordmark */
+  --xolace-peach: oklch(0.83 0.09 60);
+  --xolace-pink: oklch(0.80 0.09 350);
+  --xolace-sky: oklch(0.83 0.09 205);
   --cream: oklch(0.9846 0.0045 95.0000);
   --vote: oklch(0.7227 0.1920 149.5793);
   --vote-strong: oklch(0.5273 0.1371 150.0690);

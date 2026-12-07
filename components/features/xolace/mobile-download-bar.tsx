@@ -41,16 +41,17 @@ export function MobileDownloadBar() {
     <div className="fixed right-0 bottom-0 left-0 z-50 flex flex-col items-center gap-2 border-t border-border/40 bg-background/80 px-6 py-3 backdrop-blur-xl md:hidden">
       <div className="flex items-center gap-2">
         <Image
-          src="/assets/images/campfire-mini.jpeg"
+          src="/brand/partners/xolace-mark.png"
           alt=""
           aria-hidden
-          width={28}
-          height={28}
-          className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-border/60"
+          width={93}
+          height={112}
+          className="h-7 w-auto shrink-0 drop-shadow-sm"
         />
         <p className="text-center text-xs leading-snug text-muted-foreground">
-          <span className="font-medium text-foreground">Get the Xolace app</span>{" "}
-           somewhere quiet to feel it out
+          <span className="font-semibold text-foreground">Get the Xolace app</span>
+          <span aria-hidden className="mx-1.5 text-muted-foreground/60">·</span>
+          put a heavy day into words
         </p>
       </div>
       <DownloadButtons align="center" />
