@@ -71,10 +71,10 @@ function DialogContent({
           "inset-x-0 bottom-0 max-h-[92dvh] w-full rounded-t-[28px] px-5 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           // Wider screens: compact card in the middle
-          "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[88dvh] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:p-7",
+          "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[88dvh] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:p-7",
           "sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:slide-out-to-bottom-4 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
           // Pill buttons and inputs, like the rest of the site
-          "[&_[data-slot=button]]:rounded-full [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:px-4 [&_textarea]:rounded-[20px] [&_textarea]:px-4",
+          "[&_[data-slot=button]]:rounded-full [&_[data-slot=button].w-full]:min-h-12 [&_[data-slot=button].w-full]:text-[15px] [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:px-4 [&_textarea]:rounded-[20px] [&_textarea]:px-4",
           className
         )}
         {...props}

@@ -101,7 +101,7 @@ function CallbackContent() {
     <StatusCard
       icon={<Loader2 className="h-16 w-16 animate-spin text-primary" />}
       title="Verifying payment…"
-      description="We're confirming your transaction with Paystack. This usually takes a few seconds."
+      description="We're confirming your payment. This usually takes a few seconds."
       meta="Please keep this page open."
     />
   );

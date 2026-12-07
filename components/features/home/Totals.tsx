@@ -14,11 +14,11 @@ const items = [
   { key: "institutions", label: "campuses and organisations", min: 2 },
 ] as const;
 
-// Full class names so Tailwind can see them; every stat stays on one row, phones included
+// Full class names so Tailwind can see them
 const columns: Record<number, string> = {
-  2: "grid-cols-2",
-  3: "grid-cols-3",
-  4: "grid-cols-4",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
 };
 
 // Real platform totals from Convex, shown under the hero; hidden while loading or when too few qualify
@@ -31,13 +31,32 @@ export default function Totals() {
 
   return (
     <Section spacing="none" className="border-y border-border">
-      <Container>
+      {/* Phones: one moving line, so long labels never get squeezed or cut */}
+      <div className="aan-marquee overflow-hidden py-5 md:hidden">
+        <div className="aan-marquee-left flex w-max [animation-duration:22s]">
+          {[0, 1].map((copy) => (
+            <dl key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 items-baseline">
+              {shown.map((i) => (
+                <div key={i.key} className="flex items-baseline gap-2 border-r border-border px-6">
+                  <dt className="order-2 whitespace-nowrap text-sm text-muted-foreground">{i.label}</dt>
+                  <dd className="font-display text-[28px] font-light leading-none tracking-tight tabular-nums">
+                    {totals[i.key].toLocaleString("en-GB")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ))}
+        </div>
+      </div>
+
+      {/* Wider screens: the stats side by side */}
+      <Container className="hidden md:block">
         <Reveal>
-          <dl className={cn("grid divide-x divide-border py-6 md:py-10", columns[shown.length])}>
+          <dl className={cn("grid divide-x divide-border py-10", columns[shown.length])}>
             {shown.map((i) => (
-              <div key={i.key} className="flex min-w-0 flex-col-reverse px-1.5 text-center sm:px-2 lg:px-6">
-                <dt className="mt-1.5 text-[11px] leading-snug text-muted-foreground text-balance sm:mt-2 sm:text-sm">{i.label}</dt>
-                <dd className="font-display text-[26px] font-light leading-none tracking-tight tabular-nums sm:text-display">
+              <div key={i.key} className="flex min-w-0 flex-col-reverse px-2 text-center lg:px-6">
+                <dt className="mt-2 text-sm leading-snug text-muted-foreground text-balance">{i.label}</dt>
+                <dd className="font-display text-display font-light leading-none tracking-tight tabular-nums">
                   {totals[i.key].toLocaleString("en-GB")}
                 </dd>
               </div>

@@ -30,8 +30,6 @@ export default async function EventCategoryNomineesPage({ params }: Props) {
   const { eventId, categoryId } = await params;
 
   return (
-    <div className="feature">
-      <CategoryNominees eventId={eventId} categoryId={categoryId} />
-    </div>
+    <CategoryNominees eventId={eventId} categoryId={categoryId} />
   );
 }

@@ -87,6 +87,7 @@ Three animation systems are used in combination — pick the right tool:
 ### Backend facts
 - Supabase files are legacy; the app runs on Convex.
 - Ticket payments use **Moolre** (Payment Link plus a status check, `/webhooks/moolre`). Voting and USSD still use **Paystack**; don't touch them when working on tickets.
+- Never name the payment provider (Paystack, Moolre…) in user-facing copy, since it may change. Say "Mobile Money or card" or "your payment".
 
 ### Checking UI changes
 - Type check with `node_modules/.bin/tsc --noEmit -p .` and lint with `bun lint` (`bunx` and `python` aren't on PATH on this Windows machine).
