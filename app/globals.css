@@ -59,7 +59,8 @@
 :root {
   --navy: oklch(0.3233 0.1025 253.8852);
   --navy-foreground: oklch(1.0000 0 0);
-  --ink: oklch(0.2177 0.0356 251.2935);
+  /* Brand navy, same as --primary: navbar, footer, dark bands, highlighted cards and buttons all share it */
+  --ink: oklch(0.3233 0.1025 253.8852);
   --ink-foreground: oklch(1.0000 0 0);
   /* Partner brand (Xolace promo ribbon), taken from the Xolace wordmark */
   --xolace-peach: oklch(0.83 0.09 60);

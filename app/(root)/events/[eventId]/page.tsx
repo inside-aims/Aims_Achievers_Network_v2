@@ -69,7 +69,7 @@ export default async function EventCategoriesPage({ params }: Props) {
   };
 
   return (
-    <div id={"eventCategories"} className="feature">
+    <>
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -78,6 +78,6 @@ export default async function EventCategoriesPage({ params }: Props) {
         />
       )}
       <EventCategories eventId={eventId} />
-    </div>
+    </>
   );
 }

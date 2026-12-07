@@ -6,6 +6,10 @@ import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// One modal style for the whole app: a compact centred card on desktop and a
+// bottom sheet on phones, over a blurred page. Callers can still widen it with
+// a sm:max-w-* class on DialogContent.
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -38,7 +42,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/35 backdrop-blur-[6px] duration-300",
         className
       )}
       {...props}
@@ -59,17 +63,29 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        // Lenis must not hijack scrolling inside a tall sheet
+        data-lenis-prevent
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",
+          "bg-background text-foreground font-body fixed z-50 grid gap-5 overflow-y-auto overscroll-contain shadow-[0_30px_80px_-20px_rgba(8,17,34,0.45)] outline-none",
+          // Phones: bottom sheet that slides up
+          "inset-x-0 bottom-0 max-h-[92dvh] w-full rounded-t-[28px] px-5 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          // Wider screens: compact card in the middle
+          "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[88dvh] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:p-7",
+          "sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:slide-out-to-bottom-4 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
+          // Pill buttons and inputs, like the rest of the site
+          "[&_[data-slot=button]]:rounded-full [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-full [&_[data-slot=input]]:px-4 [&_textarea]:rounded-[20px] [&_textarea]:px-4",
           className
         )}
         {...props}
       >
+        {/* Grab handle so the sheet reads as a sheet on phones */}
+        <span aria-hidden className="bg-border absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full sm:hidden" />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="bg-accent text-foreground/70 hover:text-foreground hover:bg-accent/70 focus-visible:ring-ring absolute top-4 right-4 grid size-9 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>
@@ -80,11 +96,26 @@ function DialogContent({
   )
 }
 
+// Optional icon above the title: a brand tile with a soft glow
+function DialogIcon({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-icon"
+      aria-hidden
+      className={cn(
+        "bg-primary text-secondary mx-auto grid size-16 place-items-center rounded-[20px] shadow-[0_16px_40px_-10px] shadow-primary/50 dark:text-ink [&_svg:not([class*='size-'])]:size-7",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-2 px-6 text-center", className)}
       {...props}
     />
   )
@@ -95,7 +126,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end [&_[data-slot=button]]:min-h-11",
         className
       )}
       {...props}
@@ -110,7 +141,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-balance [&.flex]:justify-center", className)}
       {...props}
     />
   )
@@ -123,7 +154,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-[15px] leading-relaxed text-pretty", className)}
       {...props}
     />
   )
@@ -136,6 +167,7 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogIcon,
   DialogOverlay,
   DialogPortal,
   DialogTitle,

@@ -141,6 +141,19 @@ export const getBySlugWithCategories = query({
     const tsToDate = (ts?: number) =>
       ts ? new Date(ts).toISOString().split("T")[0] : "";
 
+    // Active nominees per category: a count and the first few faces for the category cards
+    const NOMINEE_CAP = 60;
+    const nomineesByCategory = await Promise.all(
+      categories.map((cat) =>
+        ctx.db
+          .query("nominees")
+          .withIndex("by_category_status", (q) =>
+            q.eq("categoryId", cat._id).eq("status", "active"),
+          )
+          .take(NOMINEE_CAP),
+      ),
+    );
+
     return {
       eventId: event.slug,
       title: event.title,
@@ -148,11 +161,26 @@ export const getBySlugWithCategories = query({
       image: event.bannerUrl ?? "",
       startDate: tsToDate(event.votingStartsAt),
       endDate: tsToDate(event.votingEndsAt),
-      categories: categories.map((cat) => ({
+      // What the event page needs to say what is open, where and until when
+      status: event.status,
+      votingOpen: event.votingOpen,
+      nominationsOpen: event.nominationsOpen,
+      ticketingEnabled: event.ticketingEnabled ?? false,
+      location: event.location ?? "",
+      institution: event.institution ?? "",
+      votingEndsAt: event.votingEndsAt ?? null,
+      eventDate: event.eventDate ?? null,
+      pricePerVotePesewas: event.pricePerVotePesewas,
+      categories: categories.map((cat, i) => ({
         id: cat.categoryCode,
         name: cat.name,
         description: cat.description ?? "",
         votePrice: event.pricePerVotePesewas / 100,
+        nomineeCount: nomineesByCategory[i].length,
+        faces: nomineesByCategory[i].slice(0, 4).map((n) => ({
+          name: n.displayName,
+          avatarUrl: n.avatarUrl ?? "",
+        })),
       })),
       details: {
         agenda: event.agenda ?? [],

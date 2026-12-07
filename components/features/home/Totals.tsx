@@ -14,11 +14,11 @@ const items = [
   { key: "institutions", label: "campuses and organisations", min: 2 },
 ] as const;
 
-// Full class names so Tailwind can see them
+// Full class names so Tailwind can see them; every stat stays on one row, phones included
 const columns: Record<number, string> = {
-  2: "lg:grid-cols-2",
-  3: "lg:grid-cols-3",
-  4: "lg:grid-cols-4",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
 };
 
 // Real platform totals from Convex, shown under the hero; hidden while loading or when too few qualify
@@ -33,11 +33,13 @@ export default function Totals() {
     <Section spacing="none" className="border-y border-border">
       <Container>
         <Reveal>
-          <dl className={cn("grid grid-cols-2 gap-y-8 py-8 md:py-10", columns[shown.length])}>
+          <dl className={cn("grid divide-x divide-border py-6 md:py-10", columns[shown.length])}>
             {shown.map((i) => (
-              <div key={i.key} className="flex flex-col-reverse px-2 text-center lg:px-6">
-                <dt className="mt-2 text-sm text-muted-foreground">{i.label}</dt>
-                <dd className="text-display leading-none">{totals[i.key].toLocaleString("en-GB")}</dd>
+              <div key={i.key} className="flex min-w-0 flex-col-reverse px-1.5 text-center sm:px-2 lg:px-6">
+                <dt className="mt-1.5 text-[11px] leading-snug text-muted-foreground text-balance sm:mt-2 sm:text-sm">{i.label}</dt>
+                <dd className="font-display text-[26px] font-light leading-none tracking-tight tabular-nums sm:text-display">
+                  {totals[i.key].toLocaleString("en-GB")}
+                </dd>
               </div>
             ))}
           </dl>
