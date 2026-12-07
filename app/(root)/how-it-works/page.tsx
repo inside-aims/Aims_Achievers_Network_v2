@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
+import { Activity, BadgeCheck, Check, Smartphone, UserCheck } from "lucide-react";
 import { Container, Section } from "@/components/shared/section";
 import StartEventButton from "@/components/shared/start-event-button";
 import { cn } from "@/lib/utils";
@@ -35,10 +36,17 @@ const STEPS: Record<Audience, { title: string; lead: string; steps: { title: str
 };
 
 const PROMISES = [
-  { title: "Every vote is paid for", body: "Each vote is tied to a confirmed payment, so counts can't be padded." },
-  { title: "Works on any phone", body: "The web for smartphones, USSD for basic phones. Both land in the same count." },
-  { title: "You see it live", body: "Votes, tickets and money update as they come in." },
-  { title: "Organizers check nominees", body: "Nobody goes up for voting until the organizer approves them." },
+  { icon: BadgeCheck, tint: "bg-vote-soft text-vote-strong", title: "Every vote is paid for", body: "A vote only counts once its payment is confirmed, so nobody can pad the numbers." },
+  { icon: Smartphone, tint: "bg-ticket-soft text-ticket-strong", title: "Works on any phone", body: `Smartphones vote on the web, basic phones dial ${site.ussd}. Both go into the same count.` },
+  { icon: Activity, tint: "bg-org-soft text-org-strong", title: "You see it live", body: "Votes, tickets and money update as they come in. Nothing is held back for a reveal." },
+  { icon: UserCheck, tint: "bg-accent text-primary dark:text-secondary", title: "Organizers check nominees", body: "Nobody goes up for voting until the organizer has approved them." },
+];
+
+// One vote, from payment to the leaderboard
+const TRAIL = [
+  { label: "Payment confirmed", detail: "GH₵ 20.00 by Mobile Money" },
+  { label: "20 votes added", detail: "Best Innovator · nominee code BIN-04" },
+  { label: "Leaderboard updated", detail: "Everyone sees the new total" },
 ];
 
 export default function HowItWorksPage() {
@@ -132,20 +140,52 @@ export default function HowItWorksPage() {
         </Container>
       </Section>
 
-      {/* Why people trust the count, then the call to start */}
+      {/* Why people trust the count */}
       <Section tone="card">
-        <Container>
-          <h2 className="text-display text-balance">Why people trust the count</h2>
-          <ul className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <Container className="grid gap-10 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
+          <div>
+            <h2 className="text-display text-balance">Why people trust the count</h2>
+            <p className="mt-3 text-lead text-muted-foreground">Every vote can be traced back to a payment.</p>
+
+            <div className="mt-8 rounded-[24px] bg-navy p-6 text-navy-foreground md:p-7">
+              <p className="font-code text-[11px] uppercase tracking-[0.14em] text-secondary">One vote, start to finish</p>
+              <ol className="mt-5">
+                {TRAIL.map((t, i) => (
+                  <li key={t.label} className="relative flex gap-4 pb-6 last:pb-0">
+                    {i < TRAIL.length - 1 && <span aria-hidden className="absolute left-[15px] top-9 bottom-1 w-px bg-white/20" />}
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-ink">
+                      <Check className="size-4" strokeWidth={3} />
+                    </span>
+                    <span>
+                      <span className="block font-extrabold">{t.label}</span>
+                      <span className="mt-0.5 block text-sm text-white/70">{t.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <ul className="grid gap-3.5 self-start sm:grid-cols-2">
             {PROMISES.map((p) => (
-              <li key={p.title} className="rounded-[22px] border border-border bg-background p-6">
-                <span className="block text-[17px] font-extrabold">{p.title}</span>
-                <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{p.body}</span>
+              <li key={p.title} className="flex gap-4 rounded-[24px] border border-border bg-background p-5 sm:block sm:p-6 md:p-7">
+                <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", p.tint)}>
+                  <p.icon className="size-6" />
+                </span>
+                <span className="block">
+                  <span className="block text-title sm:mt-5">{p.title}</span>
+                  <span className="mt-1.5 block text-[15px] leading-relaxed text-muted-foreground sm:mt-2">{p.body}</span>
+                </span>
               </li>
             ))}
           </ul>
+        </Container>
+      </Section>
 
-          <div className="mt-12 flex flex-col gap-6 rounded-[28px] bg-ink p-8 text-ink-foreground md:flex-row md:items-center md:justify-between md:p-10">
+      {/* Call to start */}
+      <Section spacing="compact">
+        <Container>
+          <div className="flex flex-col gap-6 rounded-[28px] bg-ink p-8 text-ink-foreground md:flex-row md:items-center md:justify-between md:p-10">
             <div>
               <p className="font-display text-[30px] font-light leading-tight md:text-[36px]">Ready to run your awards?</p>
               <p className="mt-2 text-white/75">Tell us about your event and we&apos;ll set it up with you.</p>

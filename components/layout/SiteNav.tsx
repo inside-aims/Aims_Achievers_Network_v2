@@ -190,7 +190,7 @@ export default function SiteNav({ tone = "light" }: { tone?: "light" | "dark" })
           "sticky top-0 z-50 font-body transition-[background-color,border-color,backdrop-filter] duration-300",
           "border-b",
           scrolled && !menuOpen
-            ? "border-white/10 bg-ink/95 shadow-lg shadow-black/10 backdrop-blur-md"
+            ? "border-white/10 bg-ink shadow-lg shadow-black/10"
             : "border-transparent bg-transparent",
           dark ? "text-white" : "text-foreground",
         )}
@@ -269,10 +269,11 @@ export default function SiteNav({ tone = "light" }: { tone?: "light" | "dark" })
                   >
                     <div
                       className={cn(
+                        // Same surface as the header bar so the panel reads as part of it
                         "rounded-[18px] border p-2 shadow-2xl",
                         dark
                           ? "border-white/10 bg-ink text-white shadow-black/30"
-                          : "border-border bg-popover text-popover-foreground",
+                          : "border-border bg-background text-foreground",
                       )}
                     >
                       <div className="grid grid-cols-2 gap-0.5">
