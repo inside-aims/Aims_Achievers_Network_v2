@@ -101,15 +101,24 @@ const CategoryNominees = ({ eventId, categoryId }: { eventId: string; categoryId
                 </p>
               )}
             </div>
-            {nominationsOpen && (
-              <Link
-                href={`/nominations?${new URLSearchParams({ event: eventId, category: categoryId })}`}
-                className={cn(pill, "gap-2 self-start border border-border hover:bg-accent md:self-auto")}
-              >
-                <Plus className="size-4" />
-                Nominate someone
-              </Link>
-            )}
+            {category &&
+              (nominationsOpen ? (
+                <Link
+                  href={`/nominations?${new URLSearchParams({ event: eventId, category: categoryId })}`}
+                  className={cn(pill, "shrink-0 gap-2 self-start bg-secondary text-ink hover:bg-secondary/90 md:self-auto")}
+                >
+                  <Plus className="size-4" />
+                  Nominate someone
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className={cn(pill, "shrink-0 cursor-not-allowed gap-2 self-start border border-border text-muted-foreground md:self-auto")}
+                >
+                  <Plus className="size-4" />
+                  Nominations closed
+                </span>
+              ))}
           </div>
 
           {nominees.length > 4 && (

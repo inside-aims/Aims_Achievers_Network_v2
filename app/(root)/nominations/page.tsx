@@ -12,11 +12,9 @@ export const metadata: Metadata = pageMetadata({
 
 const NominationsPage = () => {
   return(
-    <div id={"nominations"} className={"feature"}>
-      <Suspense fallback={<div className="flex h-[50vh] items-center justify-center">Loading nomination process...</div>}>
-        <NominationProcess/>
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <NominationProcess />
+    </Suspense>
   )
 }
 export default NominationsPage
