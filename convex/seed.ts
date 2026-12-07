@@ -382,6 +382,11 @@ export const run = internalMutation({
       });
     }
 
+    // ── Testimonials ──────────────────────────────────────────────────────
+    for (const [i, t] of TESTIMONIALS_DATA.entries()) {
+      await ctx.db.insert("testimonials", { ...t, isPublished: true, sortOrder: i, createdAt: Date.now() });
+    }
+
     return {
       status: "ok",
       events: EVENTS_DATA.length,
@@ -389,6 +394,7 @@ export const run = internalMutation({
       nominees: totalNominees,
       outlets: OUTLETS_DATA.length,
       gallery: GALLERY_DATA.length,
+      testimonials: TESTIMONIALS_DATA.length,
     };
   },
 });
@@ -723,5 +729,58 @@ export const seedTicketSales = internalMutation({
     }
 
     return { status: "ok", results };
+  },
+});
+
+// ─── Testimonials ─────────────────────────────────────────────────────────────
+
+// Demo quotes for dev only; production holds real testimonials entered by the team
+const TESTIMONIALS_DATA = [
+  {
+    quote: "We ran our entire awards night on this platform: nominations, voting, the works. Payouts landed the same week.",
+    name: "Ama Boateng",
+    role: "Organizer",
+    eventName: "FAST Excellence Awards 2025",
+  },
+  {
+    quote: "Winning felt real the moment I saw the leaderboard move live.",
+    name: "Nana Yeboah",
+    role: "Category winner",
+    eventName: "FOE Engineering Awards 2025",
+  },
+  {
+    quote: "I bought my ticket in under a minute and scanned straight in at the door.",
+    name: "Kwame Owusu",
+    role: "Guest",
+    eventName: "FBMS Business Awards 2025",
+  },
+  {
+    quote: "Setting up ticket tiers took maybe ten minutes. A clean way to sell out the room.",
+    name: "Sena Tetteh",
+    role: "Organizer",
+    eventName: "FBNE Innovation Awards 2025",
+  },
+];
+
+/**
+ * Seeds demo testimonials. Idempotent: does nothing if any testimonial exists.
+ *   npx convex run seed:seedTestimonials
+ */
+export const seedTestimonials = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db.query("testimonials").first();
+    if (existing) {
+      return { status: "already_seeded" };
+    }
+    for (const [i, t] of TESTIMONIALS_DATA.entries()) {
+      await ctx.db.insert("testimonials", {
+        ...t,
+        isPublished: true,
+        sortOrder: i,
+        createdAt: Date.now(),
+      });
+    }
+    return { status: "ok", testimonials: TESTIMONIALS_DATA.length };
   },
 });

@@ -29,7 +29,7 @@ export function WhoSection() {
             WHO IS IT FOR?
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">
-            AIMS Achievers Network is designed for individuals and organizations committed to growth, impact, and meaningful progress.
+            Aims Achievers Network is designed for individuals and organizations committed to growth, impact, and meaningful progress.
           </h2>
         </div>
 

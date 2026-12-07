@@ -4,10 +4,10 @@ import { CheckCircle2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | AIMS Achievers Network",
-    default: "AIMS Achievers Network - Seamless Voting, Ticketing & Nominations"
+    template: "%s | Aims Achievers Network",
+    default: "Aims Achievers Network - Seamless Voting, Ticketing & Nominations"
   },
-  description: "Sign in or create your AIMS Achievers Network organiser account.",
+  description: "Sign in or create your Aims Achievers Network organiser account.",
 };
 
 const features = [
@@ -112,7 +112,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {/* Bottom — copyright only, watermark absolute */}
           <div className="relative z-10">
             <p className="text-primary-foreground/40 text-xs">
-              © {new Date().getFullYear()} AIMS Achievers Network
+              © {new Date().getFullYear()} Aims Achievers Network
             </p>
           </div>
 

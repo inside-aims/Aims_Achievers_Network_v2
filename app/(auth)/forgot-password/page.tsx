@@ -3,7 +3,7 @@ import ForgotPasswordForm from "@/components/features/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
   title: "Reset Password",
-  description: "Reset your AIMS Achievers Network account password.",
+  description: "Reset your Aims Achievers Network account password.",
 };
 
 const ForgotPasswordPage = () => {

@@ -445,6 +445,10 @@ export default defineSchema({
     buyerEmail: v.string(),
     buyerPhone: v.optional(v.string()),
     providerReference: v.optional(v.string()), // set for paid orders
+    // Omitted on historical rows = paystack (implicit prior default).
+    provider: v.optional(v.union(v.literal("paystack"), v.literal("moolre"))),
+    moolreTxId: v.optional(v.string()),
+    failureReason: v.optional(v.string()),
     status: v.union(
       v.literal("pending"),
       v.literal("confirmed"),
@@ -455,7 +459,8 @@ export default defineSchema({
     .index("by_event", ["eventId"])
     .index("by_providerReference", ["providerReference"])
     .index("by_buyerEmail", ["buyerEmail"])
-    .index("by_ticketType_status", ["ticketTypeId", "status"]),
+    .index("by_ticketType_status", ["ticketTypeId", "status"])
+    .index("by_status_createdAt", ["status", "createdAt"]),
 
   tickets: defineTable({
     eventId: v.id("events"),
@@ -532,6 +537,23 @@ export default defineSchema({
     .index("by_eventName", ["eventName"])
     .index("by_category", ["category"])
     .index("by_featured", ["isFeatured"]),
+
+
+  // ─────────────────────────────────────────────
+  // TESTIMONIALS
+  // Quotes shown on the home page. Each deployment holds its own rows:
+  // dev gets demo quotes from seed:seedTestimonials, prod holds real ones.
+  // ─────────────────────────────────────────────
+  testimonials: defineTable({
+    quote: v.string(),
+    name: v.string(),
+    role: v.string(),                    // e.g. "Organizer", "Category winner", "Guest"
+    eventName: v.optional(v.string()),
+    isPublished: v.boolean(),            // only published quotes reach the site
+    sortOrder: v.number(),               // lower shows first
+    createdAt: v.number(),
+  })
+    .index("by_published_order", ["isPublished", "sortOrder"]),
 
 
   // ─────────────────────────────────────────────

@@ -11,7 +11,7 @@ export function WhatSection() {
 
         {/* Heading */}
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
-          AIMS Achievers Network connects ambitious individuals with mentors, opportunities, and pathways for meaningful growth globally.
+          Aims Achievers Network connects ambitious individuals with mentors, opportunities, and pathways for meaningful growth globally.
         </h1>
 
         {/* Description */}

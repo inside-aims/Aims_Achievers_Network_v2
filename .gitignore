@@ -45,6 +45,10 @@ next-env.d.ts
 .qodo
 
 #key
-/jwt_key.temp
+/jwt_key.tmp
+*.pem
+
+# local tool output
+/lint.txt
 
 /.claude/settings.local.json

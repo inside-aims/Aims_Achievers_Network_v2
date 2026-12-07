@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { site } from "@/lib/site";
 
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { ThemeProvider } from "@/providers/theme-provider";
@@ -9,36 +11,46 @@ import { ConvexClientProvider } from "@/providers/convex-auth-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  applicationName: site.name,
   title: {
-    template: "%s | AIMS Achievers Network",
-    default: "AIMS Achievers Network - Seamless Voting, Ticketing & Nominations"
+    template: "%s | Aims Achievers Network",
+    default: "Aims Achievers Network: awards voting, nominations and tickets in Ghana"
   },
-  description: "Fostering excellence through meaningful partnerships and unforgettable campus experiences across Ghanaian institutions. Your platform for seamless voting, ticketing, and event nominations.",
-  keywords: ["AIMS", "Achievers Network", "Ghana Campus Events", "Voting", "Ticketing", "Nominations", "Student Awards"],
-  authors: [{ name: "AIMS Achievers Network" }],
+  description: site.description,
+  keywords: ["awards voting Ghana", "online voting platform", "USSD voting", "Mobile Money voting", "event ticketing Ghana", "QR tickets", "award nominations", "campus awards", "Aims Achievers Network"],
+  authors: [{ name: "Aims Achievers Network" }],
   openGraph: {
-    title: "AIMS Achievers Network",
-    description: "Fostering excellence through meaningful partnerships and unforgettable campus experiences across Ghanaian institutions.",
-    url: "https://aimsachievers.network",
-    siteName: "AIMS Achievers Network",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "AIMS Achievers Network Open Graph Cover"
-      }
-    ],
-    locale: "en_US",
+    title: "Aims Achievers Network",
+    description: site.description,
+    url: site.url,
+    siteName: "Aims Achievers Network",
+    locale: "en_GH",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AIMS Achievers Network",
-    description: "Your platform for seamless voting, ticketing, and event nominations.",
-    images: ["/og-image.jpg"],
+    title: "Aims Achievers Network",
+    description: site.description,
   },
 };
+
+// Colours the mobile browser bar to match the page in each theme
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#121C2C" },
+  ],
+};
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export default function RootLayout({
   children,
@@ -48,7 +60,7 @@ export default function RootLayout({
   return (
     <ConvexAuthNextjsServerProvider>
       <html lang="en" suppressHydrationWarning>
-        <body className="antialiased">
+        <body className={`${fraunces.variable} ${manrope.variable} ${jetbrains.variable} antialiased`}>
           <ConvexClientProvider>
             <ThemeProvider
               attribute="class"

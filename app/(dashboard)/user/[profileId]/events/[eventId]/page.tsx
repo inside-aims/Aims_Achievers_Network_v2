@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EventDetail } from "@/components/features/dashboard/user/events/event-detail";
 
-export const metadata: Metadata = { title: "Event | AIMS Achievers Network" };
+export const metadata: Metadata = { title: "Event | Aims Achievers Network" };
 
 export default async function EventDetailPage({ params }: { params: Promise<{ profileId: string; eventId: string }> }) {
   const { profileId, eventId } = await params;

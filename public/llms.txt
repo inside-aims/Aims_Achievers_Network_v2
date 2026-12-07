@@ -1,0 +1,29 @@
+# Aims Achievers Network
+
+> Aims Achievers Network (AAN) is a platform for awards nights in Ghana. Organizers use it to take public nominations, run paid voting on the web and by USSD, and sell QR-code tickets for the ceremony. Voters and guests pay with Mobile Money or card and need no account.
+
+Key facts:
+
+- Voting: pick a nominee, choose how many votes, and pay with Mobile Money or card. Votes count once the payment is confirmed.
+- USSD voting works on any phone without internet: dial *928*322#, enter the nominee code, choose the votes and approve the Mobile Money prompt.
+- Nominee codes (for example AMOW24) identify a nominee on the web and on USSD.
+- Tickets are delivered by email as a QR code. Each ticket can be scanned once at the gate. Lost tickets can be found with the email, phone number or ticket code used to buy them.
+- Organizers pay nothing upfront and no monthly plan. A platform fee comes off what they collect, and the rest is paid out to their Mobile Money or bank account.
+- To host an event, organizers send a request through "Start an event" on the site and the team sets up their organizer account.
+
+## Pages
+
+- [Home](https://aimsachievers.network/): what the platform does, live events, and FAQs
+- [Events](https://aimsachievers.network/events): live and past events open for voting, nominations or tickets
+- [How it works](https://aimsachievers.network/how-it-works): step-by-step guide for voters, guests and organizers
+- [Nominations](https://aimsachievers.network/nominations): events currently accepting nominations
+- [Find my ticket](https://aimsachievers.network/tickets): look up a ticket that was already bought
+- [Gallery](https://aimsachievers.network/gallery): photos from past events
+- [Outlets](https://aimsachievers.network/outlets): where to get help or buy in person
+- [Become a partner](https://aimsachievers.network/become-partner): partnering with AAN
+- [Contact](https://aimsachievers.network/contact): get in touch with the team
+
+## Contact
+
+- Email: hello@aimsachievers.network
+- Country: Ghana

@@ -1,12 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import NominationProcess from "@/components/features/nominations/nomination-process";
 import {Metadata} from "next";
 import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: 'Nominations',
+export const metadata: Metadata = pageMetadata({
+  title: "Nominations",
   description:
-    'Submit and manage award nominations through a transparent and structured process designed to recognize outstanding individuals, teams, and achievements.',
-}
+    "Events taking nominations right now. Put someone forward in a few steps; the organizer reviews every entry before it goes live.",
+  path: "/nominations",
+});
 
 const NominationsPage = () => {
   return(

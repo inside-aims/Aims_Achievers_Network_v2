@@ -9,9 +9,7 @@ import {
   Send,
   ArrowRight
 } from "lucide-react";
-import { LinkedIn } from "@/components/icons/Linkedin";
-import { Instagram } from "@/components/icons/Instagram";
-import { XformerlyTwitter } from "@/components/icons/X-light";
+import { socialLinks } from "@/components/shared/social-links";
 import { Button } from "@/components/ui/button";
 
 const subjects = [
@@ -170,31 +168,31 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              {/* Social */}
+              {/* Social: hidden until at least one profile URL is set in env */}
+              {socialLinks.length > 0 && (
               <div>
                 <p className="text-[10px] font-mono tracking-[0.22em] text-muted-foreground/50 uppercase mb-4">
                   Follow Us
                 </p>
                 <div className="flex gap-4">
-                  {[
-                    { icon: Instagram, label: "Instagram", href: "#" },
-                    { icon: XformerlyTwitter, label: "Twitter / X", href: "#" },
-                    { icon: LinkedIn, label: "LinkedIn", href: "#" },
-                  ].map((s) => {
+                  {socialLinks.map((s) => {
                     const Icon = s.icon;
                     return (
                       <a
                         key={s.label}
                         href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={s.label}
                         className="w-9 h-9 border border-border/60 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-all duration-300"
                       >
-                        <Icon className="w-4 h-4" strokeWidth={1.5} />
+                        <Icon className="w-4 h-4" />
                       </a>
                     );
                   })}
                 </div>
               </div>
+              )}
 
               {/* Office hours */}
               <div className="border-t border-border/40 pt-8">

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aims Achievers Network
 
-## Getting Started
+Ghana's platform for award events: paid voting (web + USSD), public nominations, and QR e-ticketing with gate scanning.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router) · React 19 · TypeScript
+- **Tailwind CSS v4** · shadcn/ui · GSAP, Motion, Lenis
+- **Convex** — database, functions, crons, file storage, auth (`@convex-dev/auth`)
+- **Paystack** — vote payments · **Arkesel** — SMS · **Resend** — email
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp env.example .env.local   # fill in values
+bunx convex dev             # starts the Convex backend and generates types
+bun dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Backend-only secrets (e.g. `PAYSTACK_SECRET_KEY`, `JWT_PRIVATE_KEY`) must also be set on the Convex deployment with `bunx convex env set NAME value`. See `env.example` for the full list.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `bun dev` | Start the Next.js dev server |
+| `bun run build` | Production build |
+| `bun start` | Run the production build |
+| `bun lint` | ESLint |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/(root)/        Public site: landing, events, voting, nominations, tickets, gallery, outlets
+app/(auth)/        Login, forgot password
+app/(dashboard)/   Organizer (/user/[profileId]) and admin (/admin/[profileId]) dashboards
+app/api/           Paystack init, USSD gateway, downloads
+convex/            Schema, queries/mutations, webhooks (http.ts), crons
+components/        ui/ (shadcn), features/, layout/, shared/
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How payments flow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. The client creates a payment intent in Convex (`voting.createPaymentIntent` / `tickets.createTicketOrder`), which locks the price and returns a reference (`AAN-…` for votes, `TKT-…` for tickets).
+2. `/api/paystack/initialize` opens Paystack checkout.
+3. Paystack calls `convex/http.ts` → `/webhooks/paystack`; the signature is verified and the vote is recorded or tickets are issued.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Organizer accounts are created by admins only; the public "Start an event" form feeds a lead queue (`eventRequests`).

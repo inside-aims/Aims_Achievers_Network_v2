@@ -10,7 +10,7 @@ export const ADMIN_TABS = [
 export type AdminTab = (typeof ADMIN_TABS)[number]["id"]
 
 export const DUMMY_PLATFORM = {
-  name:               "AIMS Achievers Network",
+  name:               "Aims Achievers Network",
   supportEmail:       "support@aimsachievers.com",
   commissionPercent:  "10",
   logoUrl:            "",

@@ -100,6 +100,11 @@ export const listPublicWithCategories = query({
         endDate: tsToDate(event.votingEndsAt),
         ticketingEnabled: event.ticketingEnabled ?? false,
         minTicketPricePesewas,
+        status: event.status,
+        votingOpen: event.votingOpen,
+        nominationsOpen: event.nominationsOpen,
+        location: event.location ?? "",
+        institution: event.institution ?? "",
         categories: categories.map((cat) => ({
           id: cat.categoryCode,
           name: cat.name,
