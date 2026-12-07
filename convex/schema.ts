@@ -576,4 +576,18 @@ export default defineSchema({
   })
     .index("by_status", ["status"])
     .index("by_email", ["email"]),
+
+  // ─────────────────────────────────────────────
+  // CONTACT MESSAGES
+  // Messages sent from the public contact page; the team replies by email or phone.
+  // ─────────────────────────────────────────────
+  contactMessages: defineTable({
+    name: v.string(),
+    // Email or phone, whichever the sender gave
+    contact: v.string(),
+    topic: v.optional(v.string()),
+    message: v.string(),
+    status: v.union(v.literal("new"), v.literal("replied"), v.literal("closed")),
+    createdAt: v.number(),
+  }).index("by_status", ["status"]),
 });

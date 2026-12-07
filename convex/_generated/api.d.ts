@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as categories from "../categories.js";
+import type * as contactMessages from "../contactMessages.js";
 import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
 import type * as env from "../env.js";
@@ -51,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
   categories: typeof categories;
+  contactMessages: typeof contactMessages;
   crons: typeof crons;
   dashboard: typeof dashboard;
   env: typeof env;

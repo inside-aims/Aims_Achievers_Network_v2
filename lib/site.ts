@@ -17,6 +17,9 @@ export const site = {
   // Contact and channels: override per deployment in env, defaults are the live values
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@aimsachievers.network",
   ussd: process.env.NEXT_PUBLIC_USSD_CODE || "*928*322#",
+  // Office phone (also used for WhatsApp); empty means it is not shown
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
+  location: process.env.NEXT_PUBLIC_CONTACT_LOCATION || "Koforidua, Ghana",
   // Empty means the icon is not shown
   socials: {
     instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
