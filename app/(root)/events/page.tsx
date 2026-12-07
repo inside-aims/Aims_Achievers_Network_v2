@@ -1,7 +1,7 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import React from 'react'
 import EventsListing from "@/components/features/events/events-listing";
-import {Metadata} from "next";
 
 export const metadata: Metadata = pageMetadata({
   title: "Events",
@@ -10,12 +10,11 @@ export const metadata: Metadata = pageMetadata({
   path: "/events",
 });
 
-const Events = () => {
+export default function EventsPage() {
   return (
-    <div id={"events"} className="feature">
-      <EventsListing/>
-    </div >
-  )
+    // The listing reads ?show= from the URL, which needs a Suspense boundary
+    <Suspense>
+      <EventsListing />
+    </Suspense>
+  );
 }
-
-export default Events

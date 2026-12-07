@@ -56,6 +56,8 @@ type SectionHeaderProps = {
   align?: "left" | "center";
   // Shown beside the heading on wide screens (filters, a link), below it on phones
   action?: ReactNode;
+  // Use "h1" when the header opens a page; sections below it stay "h2"
+  as?: "h1" | "h2";
   // Extra content under the lead, such as a button
   children?: ReactNode;
   className?: string;
@@ -68,6 +70,7 @@ export function SectionHeader({
   lead,
   align = "left",
   action,
+  as: Heading = "h2",
   children,
   className,
 }: SectionHeaderProps) {
@@ -83,7 +86,7 @@ export function SectionHeader({
     >
       <div>
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-        <h2 className="text-display text-balance">{title}</h2>
+        <Heading className="text-display text-balance">{title}</Heading>
         {lead && (
           <p
             className={cn("mt-5 max-w-[560px] text-lead", centred && "mx-auto")}

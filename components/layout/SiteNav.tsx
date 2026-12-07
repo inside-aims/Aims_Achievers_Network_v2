@@ -31,14 +31,14 @@ const eventLinks = [
   {
     title: "Vote",
     body: "Back a nominee in a live event",
-    href: "/events",
+    href: "/events?show=vote",
     icon: Vote,
     chip: "bg-vote-soft text-vote-strong",
   },
   {
     title: "Buy tickets",
     body: "QR e-tickets for award nights",
-    href: "/events",
+    href: "/events?show=tickets",
     icon: Ticket,
     chip: "bg-ticket-soft text-ticket-strong",
   },
