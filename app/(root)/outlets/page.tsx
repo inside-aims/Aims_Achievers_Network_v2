@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 
 const OutletsPage = () => {
   return(
-    <div id={"outlets"} className={"feature"}>
+    <div id={"outlets"}>
       <OutletsListing/>
     </div>
   )
