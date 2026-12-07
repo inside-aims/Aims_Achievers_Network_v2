@@ -1,427 +1,169 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Calendar,
-  MousePointerClick,
-  Shield,
-  Users,
-  BarChart3,
-  ArrowRight,
-  Plus,
-  Zap,
-  Trophy,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import Link from "next/link";
-import { NumberTicker } from "@/components/ui/number-ticker";
+import { AnimatePresence, motion } from "motion/react";
+import { Container, Section } from "@/components/shared/section";
+import StartEventButton from "@/components/shared/start-event-button";
+import { cn } from "@/lib/utils";
+import { site } from "@/lib/site";
 
-const steps = [
-  {
-    number: "01",
-    icon: Calendar,
-    title: "Discover an Event",
-    description:
-      "Explore active award experiences across institutions and communities, each with its own categories, nominees, and story.",
-    note: "Refine by organization, timeline, or award type to find what matters most.",
-  },
-  {
-    number: "02",
-    icon: Users,
-    title: "⁠Explore Categories",
-    description:
-      "Step into distinct categories—from academic excellence to cultural impact and beyond.",
-    note: "Each category holds unique stories and achievements waiting to be discovered.",
-  },
-  {
-    number: "03",
-    icon: MousePointerClick,
-    title: "Select a Nominee",
-    description:
-      "Choose the individual who stands out. Your vote represents recognition, trust, and belief in their impact.",
-    note: "Nominee rankings update in real time.",
-  },
-  {
-    number: "04",
-    icon: Shield,
-    title: "Vote Securely",
-    description:
-      "Complete your vote through a fast, encrypted process. Every transaction is protected and permanently recorded",
-    note: "Supports modern payment methods across regions.",
-  },
-  {
-    number: "05",
-    icon: BarChart3,
-    title: "Follow the Results",
-    description:
-      "Watch outcomes unfold live through transparent, real-time tallies.",
-    note: "Final results are verified and announced with complete integrity, no ambiguity.",
-  },
-];
+type Audience = "organizer" | "fan";
 
-const faqs = [
-  {
-    q: "How much does it cost to vote?",
-    a: "Voting fees are set by the event organiser - typically GHS 1 to GHS 10 per vote. You can cast multiple votes to rally behind your nominee.",
+const STEPS: Record<Audience, { title: string; lead: string; steps: { title: string; body: string }[] }> = {
+  organizer: {
+    title: "For organizers",
+    lead: "Set it up once. Payments, USSD voting and the gate are handled for you.",
+    steps: [
+      { title: "Create your event", body: "Add your awards, set the price per vote and upload a banner. It takes an afternoon." },
+      { title: "Take nominations", body: "Share one link. People put names forward, and you approve who goes up for voting." },
+      { title: "Open voting", body: `Fans vote on the web with Mobile Money or card, or dial ${site.ussd} on any phone.` },
+      { title: "Sell tickets", body: "QR tickets arrive by email. Your team scans them at the gate with a phone." },
+      { title: "Get paid", body: "Watch votes, tickets and money come in live, then cash out to Mobile Money or a bank account." },
+    ],
   },
-  {
-    q: "Is my vote anonymous?",
-    a: "Yes. Payment is used to verify identity and prevent fraud, but your specific vote choice is kept strictly private and never shared.",
+  fan: {
+    title: "For fans and guests",
+    lead: "No account needed. Most people are done in about a minute.",
+    steps: [
+      { title: "Find the event", body: "Search by event name, campus or city on the events page." },
+      { title: "Pick a nominee", body: "Open an award and read about who is up for it." },
+      { title: "Vote", body: `Choose how many votes and pay with Mobile Money or card. No data? Dial ${site.ussd} and enter the nominee's code.` },
+      { title: "Show your ticket", body: "Your QR code is in your email, and under Find my ticket if you lose it." },
+    ],
   },
-  {
-    q: "Can I vote more than once?",
-    a: "Yes - each additional vote requires a separate payment. This maintains fairness while giving passionate supporters a real voice.",
-  },
-  {
-    q: "When are results announced?",
-    a: "Live tallies are visible throughout the voting period. Final results are officially announced by organisers at the ceremony.",
-  },
-  {
-    q: "What payment methods are accepted?",
-    a: "MTN MoMo, Vodafone Cash, AirtelTigo Money, debit/credit cards, and other popular Ghanaian payment methods.",
-  },
-  {
-    q: "How do I nominate someone?",
-    a: "Visit our Nominations page, select the event and category, and complete the nominee profile. Our team reviews submissions before they go live.",
-  },
+};
+
+const PROMISES = [
+  { title: "Every vote is paid for", body: "Each vote is tied to a confirmed payment, so counts can't be padded." },
+  { title: "Works on any phone", body: "The web for smartphones, USSD for basic phones. Both land in the same count." },
+  { title: "You see it live", body: "Votes, tickets and money update as they come in." },
+  { title: "Organizers check nominees", body: "Nobody goes up for voting until the organizer approves them." },
 ];
 
 export default function HowItWorksPage() {
-  const [statsVisible, setStatsVisible] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const statsRef = useRef<HTMLElement>(null);
-  const stepsRef = useRef<HTMLElement>(null);
-  const stepItemsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const [stepsVisible, setStepsVisible] = useState(false);
-
-  useEffect(() => {
-    const el = statsRef.current;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setStatsVisible(true); },
-      { threshold: 0.2 }
-    );
-    if (el) obs.observe(el);
-    return () => { if (el) obs.unobserve(el); };
-  }, []);
-
-  useEffect(() => {
-    const el = stepsRef.current;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setStepsVisible(true); },
-      { threshold: 0.05 }
-    );
-    if (el) obs.observe(el);
-    return () => { if (el) obs.unobserve(el); };
-  }, []);
-
-  useEffect(() => {
-    if (!stepsVisible) return;
-    stepItemsRef.current.forEach((el, i) => {
-      if (!el) return;
-      el.style.opacity = "0";
-      el.style.transform = "translateY(28px)";
-      setTimeout(() => {
-        if (!el) return;
-        el.style.transition =
-          "opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)";
-        el.style.opacity = "1";
-        el.style.transform = "translateY(0)";
-      }, i * 110 + 80);
-    });
-  }, [stepsVisible]);
+  const [who, setWho] = useState<Audience>("organizer");
+  const active = STEPS[who];
 
   return (
-    <main className="min-h-screen bg-background">
-
-      {/* ── HERO ─────────────────────────────────────────────────────── */}
-      <section className="feature-no pt-14 md:pt-16 pb-0">
-        <div className="flex items-center justify-between mb-10 md:mb-12">
-          <span className="text-xs font-mono tracking-[0.28em] text-muted-foreground">
-            PLATFORM GUIDE
-          </span>
-          <span className="text-xs font-mono text-muted-foreground/35 hidden sm:block">
-            5 STEPS
-          </span>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
-          className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-10 lg:gap-20 items-end pb-14 md:pb-20 border-b border-border/50"
-        >
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-light font-serif tracking-tight leading-[0.97]">
-            Voting,
-            <br />
-            made{" "}
-            <span className="text-primary/60 italic">clear.</span>
-          </h1>
-
-          <div className="space-y-6 lg:pb-2">
-            <p className="text-base md:text-lg font-light text-muted-foreground leading-relaxed">
-              From discovery to decision in five seamless steps. Secure, instant, and designed for trusted participation anywhere.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button size="default" className="flex-1" asChild>
-                <Link href="/events">
-                  Browse Events
-                  <ArrowRight className="ml-2 w-3.5 h-3.5" />
-                </Link>
-              </Button>
-              <Button size="default" variant="outline" className="flex-1" asChild>
-                <Link href="/nominations">Nominate</Link>
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ── THE PROCESS ──────────────────────────────────────────────── */}
-      <section ref={stepsRef} className="feature-no py-0">
-        {steps.map((step, i) => {
-          const Icon = step.icon;
-          return (
-            <div
-              key={step.number}
-              ref={(el) => { stepItemsRef.current[i] = el; }}
-              className="group relative grid grid-cols-1 lg:grid-cols-[120px_1fr_260px] border-b border-border/40 last:border-0 py-10 md:py-14 gap-6 lg:gap-0 hover:bg-muted/20 transition-colors duration-500 -mx-4 md:-mx-8 lg:-mx-16 px-4 md:px-8 lg:px-16"
-            >
-              {/* Large accent number */}
-              <div className="flex items-start pt-1">
-                <span className="text-6xl md:text-7xl font-light font-serif text-foreground/8 group-hover:text-foreground/15 transition-colors duration-500 leading-none select-none tabular-nums">
-                  {step.number}
-                </span>
-              </div>
-
-              {/* Main content */}
-              <div className="lg:pr-12 space-y-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-md bg-primary/5 border border-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors duration-500">
-                    <Icon className="w-5 h-5 text-primary" strokeWidth={1.5} />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-light font-serif tracking-tight">
-                    {step.title}
-                  </h2>
-                </div>
-                <p className="text-base font-light text-muted-foreground leading-relaxed max-w-xl">
-                  {step.description}
-                </p>
-              </div>
-
-              {/* Note */}
-              <div className="lg:border-l lg:border-border/40 lg:pl-8 self-center">
-                <p className="text-sm font-light text-muted-foreground/50 leading-relaxed italic">
-                  {step.note}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* ── PULL QUOTE ───────────────────────────────────────────────── */}
-      <section className="feature-no py-16 md:py-20 border-b border-border/30">
-        <blockquote className="border-l-2 border-primary/40 pl-6 md:pl-10 max-w-3xl">
-          <p className="text-2xl sm:text-3xl md:text-4xl font-light font-serif leading-snug text-foreground/75">
-            10,000 votes cast.
-            <br />
-            Not a single one disputed.
-          </p>
-          <footer className="mt-5 text-xs font-mono tracking-[0.2em] text-muted-foreground">
-            AIMS ACHIEVERS NETWORK - SINCE LAUNCH
-          </footer>
-        </blockquote>
-      </section>
-
-      {/* ── STATS ────────────────────────────────────────────────────── */}
-      <section ref={statsRef} className="bg-primary feature-no py-16 md:py-24">
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-primary-foreground/10">
-          {[
-            { value: 10000, suffix: "+", label: "Votes Cast", decimal: 0 },
-            { value: 50, suffix: "+", label: "Events Powered", decimal: 0 },
-            { value: 99.9, suffix: "%", label: "Uptime Record", decimal: 1 },
-          ].map((stat, i) => (
-            <div key={i} className="px-0 sm:px-10 py-8 sm:py-0 first:pl-0 last:pr-0">
-              <div className="text-5xl md:text-6xl font-light tabular-nums text-secondary flex items-end">
-                {statsVisible ? (
-                  <NumberTicker value={stat.value} decimalPlaces={stat.decimal} className="tabular-nums" />
-                ) : (
-                  <span className="opacity-0">0</span>
+    <>
+      {/* Header with the organizer / fan switch */}
+      <Section tone="card" spacing="none" className="pb-12 pt-14 text-center md:pb-14 md:pt-20">
+        <Container>
+          <h1 className="text-display-lg">How it works</h1>
+          <p className="mx-auto mt-3 max-w-xl text-lead text-muted-foreground">Pick who you are and we&apos;ll walk you through it.</p>
+          <div role="tablist" aria-label="Show steps for" className="mt-8 inline-flex rounded-full border border-border bg-background p-1.5">
+            {(
+              [
+                ["organizer", "I'm organizing"],
+                ["fan", "I'm voting or going"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={who === key}
+                aria-controls="hiw-steps"
+                onClick={() => setWho(key)}
+                className={cn(
+                  "min-h-11 rounded-full px-4 text-sm font-extrabold transition-colors sm:px-6 sm:text-[15px]",
+                  who === key ? "bg-primary text-primary-foreground dark:bg-secondary dark:text-ink" : "text-foreground hover:bg-accent",
                 )}
-                <span>{stat.suffix}</span>
-              </div>
-              <p className="mt-3 text-sm font-light text-primary-foreground/55 font-serif">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── GUARANTEES ───────────────────────────────────────────────── */}
-      <section className="feature-no py-16 md:py-24">
-        <div className="mb-12">
-          <span className="text-xs font-mono tracking-[0.25em] text-muted-foreground block mb-3">
-            OUR PROMISE
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-light font-serif tracking-tight max-w-sm">
-            What you can
-            <br />
-            count on.
-          </h2>
-        </div>
-
-        {/* Bento grid - first spans full width */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border/40">
-          {[
-            {
-              icon: Shield,
-              title: "Tamper-Proof",
-              body: "Every vote is securely sealed at the moment it’s cast—protected, immutable, and fully verifiable",
-              wide: true,
-            },
-            {
-              icon: Zap,
-              title: "Instant Confirmation",
-              body: "Votes are confirmed instantly, with a clear receipt delivered in seconds",
-              wide: false,
-            },
-            {
-              icon: Trophy,
-              title: "Fair Competition",
-              body: "Transparent systems ensure every nominee starts equally—and wins are earned, not influenced.",
-              wide: false,
-            },
-            {
-              icon: Users,
-              title: "Built with context",
-              body: "Designed to adapt across regions while staying grounded in real communities and real experiences.",
-              wide: false,
-            },
-          ].map((g, i) => {
-            const Icon = g.icon;
-            return (
-              <div
-                key={i}
-                className={`group bg-background hover:bg-card p-8 sm:p-10 transition-colors duration-400 relative ${g.wide ? "sm:col-span-2" : ""}`}
               >
-                <div className={g.wide ? "max-w-xl" : ""}>
-                  <Icon
-                    className="w-8 h-8 text-foreground/35 group-hover:text-foreground/70 transition-colors duration-400 mb-5"
-                    strokeWidth={1.5}
-                  />
-                  <h3 className={`font-light font-serif tracking-wide mb-3 ${g.wide ? "text-2xl md:text-3xl" : "text-xl md:text-2xl"}`}>
-                    {g.title}
-                  </h3>
-                  <p className="text-sm font-light text-muted-foreground leading-relaxed">
-                    {g.body}
-                  </p>
-                </div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 border-b border-r border-transparent group-hover:border-border/30 transition-all duration-500" />
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="bg-muted/20 feature-no py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-12 md:gap-16">
-
-          <div className="lg:sticky lg:top-24 lg:self-start space-y-5">
-            <span className="text-xs font-mono tracking-[0.25em] text-muted-foreground">FAQ</span>
-            <h2 className="text-3xl sm:text-4xl font-light font-serif tracking-tight leading-tight">
-              Questions
-              <br />
-              answered.
-            </h2>
-            <p className="text-sm font-light text-muted-foreground leading-relaxed">
-              Can&apos;t find what you need? We&apos;re one message away.
-            </p>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/contact">
-                Ask us directly
-                <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
-              </Link>
-            </Button>
-          </div>
-
-          <div>
-            {faqs.map((faq, i) => (
-              <div key={i} className="border-b border-border/50 last:border-0">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between gap-6 py-5 text-left group"
-                >
-                  <span className="text-base font-light font-serif leading-snug group-hover:text-primary transition-colors duration-300">
-                    {faq.q}
-                  </span>
-                  <span className={`shrink-0 text-muted-foreground/50 transition-transform duration-300 ${openFaq === i ? "rotate-45" : ""}`}>
-                    <Plus className="w-4 h-4" />
-                  </span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {openFaq === i && (
-                    <motion.div
-                      key="answer"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-5 text-sm font-light text-muted-foreground leading-relaxed">
-                        {faq.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                {label}
+              </button>
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* ── CTA ──────────────────────────────────────────────────────── */}
-      <section className="feature-no py-16 md:py-24">
-        <div className="relative bg-primary overflow-hidden px-8 sm:px-12 md:px-16 py-14 md:py-20">
-          <span className="absolute -right-4 -bottom-8 text-[140px] md:text-[220px] font-serif font-bold text-primary-foreground/[0.06] select-none leading-none pointer-events-none">
-            AAN
-          </span>
-          <div className="absolute top-0 left-0 right-0 h-px bg-secondary/30" />
+      {/* Steps as a numbered timeline */}
+      <Section>
+        <Container>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={who}
+              id="hiw-steps"
+              role="tabpanel"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="grid gap-8 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16"
+            >
+              <div>
+                <h2 className="text-display text-balance">{active.title}</h2>
+                <p className="mt-3 text-lead text-muted-foreground">{active.lead}</p>
+              </div>
+              <ol>
+                {active.steps.map((s, i) => (
+                  <li key={s.title} className="grid grid-cols-[52px_minmax(0,1fr)] gap-4 border-b border-border py-6 first:pt-0 last:border-b-0 md:grid-cols-[64px_minmax(0,1fr)] md:py-7">
+                    <span className="font-display text-[32px] leading-none text-ticket-strong md:text-[38px] dark:text-secondary">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>
+                      <span className="block text-title">{s.title}</span>
+                      <span className="mt-1.5 block text-[15px] leading-relaxed text-muted-foreground md:text-base">{s.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </motion.div>
+          </AnimatePresence>
 
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 items-center">
-            <div>
-              <span className="text-xs font-mono tracking-[0.25em] text-primary-foreground/35">
-                READY?
-              </span>
-              <h2 className="mt-3 text-4xl md:text-5xl lg:text-6xl font-light font-serif text-primary-foreground tracking-tight leading-[1.03]">
-                Your vote shapes
-                <br />
-                <span className="text-secondary italic">what comes next.</span>
-              </h2>
-            </div>
-            <div className="flex flex-col gap-3 md:items-end">
-              <Button size="lg" variant="secondary" className="w-full" asChild>
-                <Link href="/events">
-                  Start Voting
-                  <ArrowRight className="ml-2 w-4 h-4" />
+          <p className="mt-10 text-center text-[15px] text-muted-foreground lg:text-left lg:pl-[calc(340px+4rem)]">
+            {who === "organizer" ? (
+              <>
+                Voting or buying a ticket instead?{" "}
+                <button type="button" onClick={() => setWho("fan")} className="font-bold text-primary underline-offset-4 hover:underline dark:text-secondary">
+                  See the fan steps
+                </button>
+              </>
+            ) : (
+              <>
+                Ready?{" "}
+                <Link href="/events" className="font-bold text-primary underline-offset-4 hover:underline dark:text-secondary">
+                  See live events
                 </Link>
-              </Button>
-              <Button
-                size="lg"
-                className="w-full bg-transparent border border-primary-foreground/25 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground shadow-none"
-                asChild
+              </>
+            )}
+          </p>
+        </Container>
+      </Section>
+
+      {/* Why people trust the count, then the call to start */}
+      <Section tone="card">
+        <Container>
+          <h2 className="text-display text-balance">Why people trust the count</h2>
+          <ul className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {PROMISES.map((p) => (
+              <li key={p.title} className="rounded-[22px] border border-border bg-background p-6">
+                <span className="block text-[17px] font-extrabold">{p.title}</span>
+                <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{p.body}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-12 flex flex-col gap-6 rounded-[28px] bg-ink p-8 text-ink-foreground md:flex-row md:items-center md:justify-between md:p-10">
+            <div>
+              <p className="font-display text-[30px] font-light leading-tight md:text-[36px]">Ready to run your awards?</p>
+              <p className="mt-2 text-white/75">Tell us about your event and we&apos;ll set it up with you.</p>
+            </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <StartEventButton className="h-auto min-h-12 rounded-full bg-secondary px-7 font-extrabold text-ink hover:bg-secondary/90">
+                Start your event
+              </StartEventButton>
+              <Link
+                href="/events"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-7 font-bold transition-colors hover:bg-white/10"
               >
-                <Link href="/become-partner">Become a Partner</Link>
-              </Button>
+                See live events
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-    </main>
+        </Container>
+      </Section>
+    </>
   );
 }
