@@ -256,7 +256,7 @@ export default function OutletsListing() {
               </span>
               <p className="mt-5 text-title">No outlets listed yet</p>
               <p className="mt-2 max-w-sm text-muted-foreground">We&apos;re adding makers we&apos;ve worked with. Check back soon.</p>
-              <Link href="/become-partner" className="mt-5 font-bold text-primary hover:underline dark:text-secondary">
+              <Link href="/become-partner?type=outlet#apply" className="mt-5 font-bold text-primary hover:underline dark:text-secondary">
                 Make awards? Apply to be listed
               </Link>
             </div>
@@ -294,7 +294,7 @@ export default function OutletsListing() {
               <p className="mt-2 text-white/75">Organizers on {site.name} look here when they need plaques made.</p>
             </div>
             <Link
-              href="/become-partner"
+              href="/become-partner?type=outlet#apply"
               className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-secondary px-7 font-extrabold text-ink transition-colors hover:bg-secondary/90"
             >
               Apply to be listed

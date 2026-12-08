@@ -62,7 +62,7 @@ const desktopLinks = [
   { title: "How it works", href: "/how-it-works" },
   { title: "Gallery", href: "/gallery" },
   { title: "Outlets", href: "/outlets" },
-  { title: "About", href: "/about" },
+  { title: "Contact", href: "/contact" },
 ];
 
 // Phone drawer: Events expands into eventLinks, the rest navigate directly
