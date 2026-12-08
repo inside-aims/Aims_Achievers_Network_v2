@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminOrganizers } from "@/components/features/dashboard/admin/organizers/admin-organizers";
 
-export const metadata: Metadata = { title: "Organizers | AIMS Achievers Network" };
+export const metadata: Metadata = { title: "Organizers | Aims Achievers Network" };
 
 interface Props {
   params: Promise<{ profileId: string }>;

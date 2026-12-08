@@ -1,5 +1,5 @@
 import Footer from "@/components/layout/Footer";
-import RadavilleNav from "@/components/layout/RadavilleNav";
+import SiteNav from "@/components/layout/SiteNav";
 import LenisProvider from "@/components/layout/lenis-provider";
 import XolacePromoRibbon from "@/components/features/xolace/xolace-promo-ribbon";
 import { MobileDownloadBar } from "@/components/features/xolace/mobile-download-bar";
@@ -13,7 +13,7 @@ const Layout = ({
     <LenisProvider>
       <div className={"bg-background"}>
         <XolacePromoRibbon />
-        <RadavilleNav />
+        <SiteNav />
         <main>{children}</main>
         <Footer />
         <MobileDownloadBar />

@@ -336,7 +336,7 @@ export function EventHeader({ event, stats, base, activeTab, ticketStats, isTick
 
       {/* Go Live confirmation dialog */}
       <Dialog open={publishDialogOpen} onOpenChange={setPublishDialogOpen}>
-        <DialogContent showCloseButton={false} className="max-w-sm">
+        <DialogContent showCloseButton={false} className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Rocket className="size-4 text-primary" />

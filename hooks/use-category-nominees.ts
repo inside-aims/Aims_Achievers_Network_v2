@@ -41,6 +41,7 @@ export function useCategoryNominees(eventId: string, categoryId: string) {
     votingConfig,
     nominees: data?.nominees ?? [],
     showVotes: data?.showVotes ?? true,
+    nominationsOpen: data?.nominationsOpen ?? false,
     loading: data === undefined,
     error: null,
   };

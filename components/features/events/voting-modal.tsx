@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from "react";
+import Image from "next/image";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -15,56 +16,63 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { NomineeProps, VotingConfig } from "@/components/features/events/index";
-import { CheckCircle2, Copy, Check, CreditCard, Phone, Loader2 } from "lucide-react";
+import { ArrowLeft, Copy, Check, Loader2, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { site } from "@/lib/site";
 
 interface VotingModalProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   nominee: NomineeProps | null;
   votingConfig: VotingConfig | null;
+  categoryName?: string;
 }
 
 type Tab = "online" | "ussd";
 
 const USSD_STEPS = [
-  "Dial *928*322#",
+  `Dial ${site.ussd}`,
   "Select 1 for E-Voting",
   "Enter nominee code: {nomineeCode}",
   "Confirm the nominee details",
   "Enter the amount to vote with",
-  "Approve the mobile money prompt",
+  "Approve the Mobile Money prompt",
 ];
 
-const VotingModal = ({ open, setOpen, nominee, votingConfig }: VotingModalProps) => {
+const QUICK_PICKS = [10, 20, 50, 100];
+const MAX_VOTES = 100000;
+
+const ghs = (pesewas: number) => (pesewas / 100).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const VotingModal = ({ open, setOpen, nominee, votingConfig, categoryName }: VotingModalProps) => {
   const [activeTab, setActiveTab] = useState<Tab>("online");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [amountGHS, setAmountGHS] = useState<string>("");
+  const [votes, setVotes] = useState<number>(10);
   const [selectedTierIndex, setSelectedTierIndex] = useState<number | null>(null);
   const [phoneError, setPhoneError] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [copied, setCopied] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   const createPaymentIntent = useMutation(api.voting.createPaymentIntent);
 
   if (!nominee || !votingConfig) return null;
 
-  const { nomineeCode, fullName } = nominee;
+  const { nomineeCode, fullName, imageUrl } = nominee;
   const { votingMode, pricePerVotePesewas, bulkTiers, votingOpen } = votingConfig;
 
-  // ── Derived values ───────────────────────────────────────────────────────────
+  // Derived values
   const isBulk = votingMode === "bulk";
   const selectedTier = isBulk && selectedTierIndex !== null ? bulkTiers[selectedTierIndex] : null;
-  const resolvedAmountPesewas = isBulk
-    ? (selectedTier?.amountPesewas ?? 0)
-    : Math.round(parseFloat(amountGHS || "0") * 100);
-  const resolvedVotes = isBulk
-    ? (selectedTier?.votes ?? 0)
-    : Math.floor(resolvedAmountPesewas / pricePerVotePesewas);
+  const resolvedAmountPesewas = isBulk ? (selectedTier?.amountPesewas ?? 0) : votes * pricePerVotePesewas;
+  const resolvedVotes = isBulk ? (selectedTier?.votes ?? 0) : votes;
+  const busy = status === "loading";
 
-  // ── Validation ───────────────────────────────────────────────────────────────
+  const setVoteCount = (n: number) => setVotes(Math.min(MAX_VOTES, Math.max(1, Math.floor(n) || 1)));
+
+  // Validation
   function validatePhone(value: string): boolean {
     if (!value) {
       setPhoneError("Phone number is required");
@@ -80,15 +88,10 @@ const VotingModal = ({ open, setOpen, nominee, votingConfig }: VotingModalProps)
 
   function isFormValid(): boolean {
     if (isBulk) return selectedTierIndex !== null && !phoneError && !!phone;
-    return (
-      resolvedAmountPesewas >= pricePerVotePesewas &&
-      resolvedAmountPesewas % pricePerVotePesewas === 0 &&
-      !phoneError &&
-      !!phone
-    );
+    return resolvedVotes >= 1 && !phoneError && !!phone;
   }
 
-  // ── Submit ───────────────────────────────────────────────────────────────────
+  // Submit
   async function handleProceed() {
     if (!validatePhone(phone)) return;
     if (!isFormValid()) return;
@@ -149,7 +152,7 @@ const VotingModal = ({ open, setOpen, nominee, votingConfig }: VotingModalProps)
     // Reset form on close
     setPhone("");
     setEmail("");
-    setAmountGHS("");
+    setVotes(10);
     setSelectedTierIndex(null);
     setPhoneError("");
     setStatus("idle");
@@ -159,267 +162,227 @@ const VotingModal = ({ open, setOpen, nominee, votingConfig }: VotingModalProps)
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md max-h-[95vh] overflow-y-auto">
-        {/* Header */}
-        <DialogHeader className="space-y-1">
-          <DialogTitle className="text-xl font-bold">Vote for {fullName}</DialogTitle>
-          <DialogDescription className="text-sm">
-            Code: <span className="font-mono font-semibold text-primary">{nomineeCode}</span>
+      <DialogContent className="sm:max-w-lg">
+        {/* Who you are voting for */}
+        <DialogHeader className="items-center gap-0">
+          <span className="relative mb-3.5 grid size-[76px] place-items-center overflow-hidden rounded-full bg-accent text-xl font-bold text-primary shadow-[0_12px_30px_-8px] shadow-primary/50">
+            {imageUrl && !photoFailed ? (
+              <Image fill src={imageUrl} alt="" sizes="76px" className="object-cover" onError={() => setPhotoFailed(true)} />
+            ) : (
+              fullName.slice(0, 1)
+            )}
+          </span>
+          <DialogTitle>Vote for {fullName}</DialogTitle>
+          <DialogDescription className="mt-1 text-sm">
+            {categoryName ? `${categoryName} · ` : ""}code <span className="font-code font-semibold text-foreground">{nomineeCode}</span>
           </DialogDescription>
         </DialogHeader>
 
-        {/* Tab switcher */}
-        <div className="flex rounded-lg border border-border bg-muted p-1 gap-1">
-          <TabButton
-            active={activeTab === "online"}
-            icon={<CreditCard className="h-4 w-4" />}
-            label="Pay Online"
-            onClick={() => setActiveTab("online")}
-            disabled={status === "loading"}
-          />
-          <TabButton
-            active={activeTab === "ussd"}
-            icon={<Phone className="h-4 w-4" />}
-            label="USSD"
-            onClick={() => setActiveTab("ussd")}
-            disabled={status === "loading"}
-          />
-        </div>
-
-        {/* ── Pay Online tab ───────────────────────────────────────────────── */}
         {activeTab === "online" && (
-          <div className="space-y-4 pt-1">
+          <div className="grid gap-5">
             {!votingOpen && (
-              <div className="rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive">
-                Voting is currently closed for this event.
+              <div className="rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                Voting is closed for this event.
               </div>
             )}
 
-            {/* Bulk tiers */}
+            {/* Packs, for events that sell votes in bundles */}
             {isBulk && bulkTiers.length > 0 && (
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">
-                  Select a vote package <span className="text-destructive">*</span>
-                </legend>
-                <div className="grid grid-cols-1 gap-2">
+              <fieldset className="grid gap-2.5">
+                <legend className="mb-2.5 text-sm font-bold">Pick a bundle</legend>
+                <div className="grid grid-cols-2 gap-2.5">
                   {bulkTiers.map((tier, i) => (
                     <button
                       key={i}
                       type="button"
+                      aria-pressed={selectedTierIndex === i}
                       onClick={() => setSelectedTierIndex(i)}
+                      disabled={busy}
                       className={cn(
-                        "flex items-center justify-between rounded-md border px-4 py-3 text-sm transition-colors",
-                        selectedTierIndex === i
-                          ? "border-primary bg-primary/5 text-primary"
-                          : "border-border bg-card hover:border-primary/40",
+                        "rounded-[18px] border-2 p-4 text-left transition-colors",
+                        selectedTierIndex === i ? "border-primary bg-accent dark:border-secondary" : "border-border hover:border-primary/40",
                       )}
                     >
-                      <span className="font-semibold">
-                        GHS {(tier.amountPesewas / 100).toFixed(2)}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {tier.votes} vote{tier.votes !== 1 ? "s" : ""}
-                      </span>
+                      <span className="block font-display text-[28px] leading-none">{tier.votes.toLocaleString("en-GB")}</span>
+                      <span className="mt-1 block text-[13px] text-muted-foreground">vote{tier.votes === 1 ? "" : "s"}</span>
+                      <span className="mt-2.5 block font-extrabold">GH₵ {ghs(tier.amountPesewas)}</span>
                     </button>
                   ))}
                 </div>
               </fieldset>
             )}
 
-            {/* Standard amount input */}
+            {/* Number of votes */}
             {!isBulk && (
-              <div className="space-y-1">
-                <Label htmlFor="amount">
-                  Amount (GHS) <span className="text-destructive">*</span>
-                  <span className="ml-2 font-normal text-muted-foreground">
-                    — GHS 1 = {Math.floor(100 / pricePerVotePesewas * 100) / 100} vote
-                    {Math.floor(100 / pricePerVotePesewas) !== 1 ? "s" : ""}
-                  </span>
+              <div>
+                <Label htmlFor="vote-count" className="text-sm font-bold">
+                  How many votes?
+                  <span className="ml-auto font-normal text-muted-foreground">GH₵ {ghs(pricePerVotePesewas)} each</span>
+                </Label>
+                <div className="mt-2.5 flex items-center justify-between gap-3 rounded-full bg-muted p-2">
+                  <button
+                    type="button"
+                    aria-label="One vote less"
+                    onClick={() => setVoteCount(votes - 1)}
+                    disabled={busy || votes <= 1}
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-background transition-opacity disabled:opacity-40"
+                  >
+                    <Minus className="size-5" />
+                  </button>
+                  <input
+                    id="vote-count"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={MAX_VOTES}
+                    value={votes}
+                    onChange={(e) => setVoteCount(Number(e.target.value))}
+                    disabled={busy}
+                    className="w-full min-w-0 bg-transparent text-center font-display text-[34px] leading-none tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="One vote more"
+                    onClick={() => setVoteCount(votes + 1)}
+                    disabled={busy}
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground dark:bg-secondary dark:text-ink"
+                  >
+                    <Plus className="size-5" />
+                  </button>
+                </div>
+                <div className="mt-2.5 grid grid-cols-4 gap-2">
+                  {QUICK_PICKS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={votes === n}
+                      onClick={() => setVoteCount(n)}
+                      disabled={busy}
+                      className={cn(
+                        "min-h-10 rounded-full border text-sm font-bold transition-colors",
+                        votes === n ? "border-primary bg-primary text-primary-foreground dark:border-secondary dark:bg-secondary dark:text-ink" : "border-border hover:bg-accent",
+                      )}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Payer */}
+            <div className="grid gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="phone">Mobile Money number</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="0551234567"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError("");
+                  }}
+                  onBlur={() => phone && validatePhone(phone)}
+                  aria-invalid={!!phoneError}
+                  disabled={busy}
+                />
+                {phoneError && <p className="text-xs text-destructive">{phoneError}</p>}
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="email">
+                  Email for your receipt <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>
                 <Input
-                  id="amount"
-                  type="number"
-                  min={(pricePerVotePesewas / 100).toString()}
-                  step={(pricePerVotePesewas / 100).toString()}
-                  placeholder="Enter amount in GHS"
-                  value={amountGHS}
-                  onChange={(e) => setAmountGHS(e.target.value)}
-                  disabled={status === "loading"}
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={busy}
                 />
-                {resolvedVotes > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    = <span className="font-semibold text-primary">{resolvedVotes} vote{resolvedVotes !== 1 ? "s" : ""}</span>
-                  </p>
-                )}
               </div>
-            )}
-
-            {/* Phone */}
-            <div className="space-y-1">
-              <Label htmlFor="phone">
-                Phone Number <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="0551234567"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (phoneError) setPhoneError("");
-                }}
-                onBlur={() => phone && validatePhone(phone)}
-                aria-invalid={!!phoneError}
-                disabled={status === "loading"}
-              />
-              {phoneError && (
-                <p className="text-xs text-destructive">{phoneError}</p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Used to send your vote confirmation via SMS
-              </p>
             </div>
 
-            {/* Email */}
-            <div className="space-y-1">
-              <Label htmlFor="email">Email (optional)</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="your@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={status === "loading"}
-              />
-            </div>
-
-            {/* Error */}
             {status === "error" && (
-              <div className="rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive">
-                {errorMsg}
-              </div>
+              <div className="rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">{errorMsg}</div>
             )}
 
-            {/* Submit */}
-            <Button
-              className="w-full"
-              onClick={handleProceed}
-              disabled={!isFormValid() || !votingOpen || status === "loading"}
-            >
-              {status === "loading" ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Redirecting to payment…
-                </>
-              ) : (
-                `Pay GHS ${isBulk
-                  ? selectedTier
-                    ? (selectedTier.amountPesewas / 100).toFixed(2)
-                    : "—"
-                  : parseFloat(amountGHS || "0").toFixed(2)
-                }`
+            <div className="grid gap-2.5">
+              <Button className="w-full" onClick={handleProceed} disabled={!isFormValid() || !votingOpen || busy}>
+                {busy ? (
+                  <>
+                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    Taking you to payment…
+                  </>
+                ) : resolvedAmountPesewas > 0 ? (
+                  `Pay GH₵ ${ghs(resolvedAmountPesewas)}${resolvedVotes ? ` for ${resolvedVotes.toLocaleString("en-GB")} vote${resolvedVotes === 1 ? "" : "s"}` : ""}`
+                ) : (
+                  "Pick a bundle"
+                )}
+              </Button>
+              <p className="whitespace-nowrap text-center text-xs text-muted-foreground">Mobile Money or card. You may get a code by SMS.</p>
+              {votingOpen && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("ussd")}
+                  disabled={busy}
+                  className="mx-auto min-h-10 text-sm font-bold text-primary hover:underline dark:text-secondary"
+                >
+                  No data? Vote with {site.ussd}
+                </button>
               )}
-            </Button>
-
-            {/* OTP notice */}
-            <div className="rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/30 px-3 py-2">
-              <p className="text-xs text-amber-800 dark:text-amber-300">
-                <span className="font-semibold">First-time voters:</span> Paystack may prompt you to enter a one-time password (OTP) sent to your phone. Simply follow the instructions on your screen to complete the payment.
-              </p>
             </div>
           </div>
         )}
 
-        {/* ── USSD tab ─────────────────────────────────────────────────────── */}
         {activeTab === "ussd" && (
-          <div className="space-y-4 pt-1">
-            {!votingOpen ? (
-              <div className="rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive">
-                Voting is currently closed. USSD voting is unavailable at this time.
+          <div className="grid gap-4">
+            <div className="flex items-center justify-between rounded-[18px] bg-muted px-5 py-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Nominee code</p>
+                <p className="mt-0.5 font-code text-2xl font-bold">{nomineeCode}</p>
               </div>
-            ) : (
-              <>
-                {/* Nominee code highlight */}
-                <div className="flex items-center justify-between rounded-md border-2 border-primary/20 bg-muted px-4 py-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Nominee Code</p>
-                    <p className="mt-0.5 font-mono text-2xl font-bold text-primary">{nomineeCode}</p>
-                  </div>
-                  <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleCopyCode}>
-                    {copied ? (
-                      <Check className="h-4 w-4 text-primary" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </Button>
-                </div>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                aria-label={copied ? "Code copied" : "Copy code"}
+                className="grid size-11 place-items-center rounded-full bg-background"
+              >
+                {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+              </button>
+            </div>
 
-                {/* Steps */}
-                <div className="space-y-2">
-                  {USSD_STEPS.map((step, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                        {i + 1}
-                      </div>
-                      <div className="flex flex-1 items-start justify-between pt-1">
-                        <p className="text-sm leading-relaxed">
-                          {step.replace("{nomineeCode}", nomineeCode)}
-                        </p>
-                        <CheckCircle2 className="ml-2 mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/30" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            <ol className="grid gap-2.5">
+              {USSD_STEPS.map((step, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground dark:bg-secondary dark:text-ink">
+                    {i + 1}
+                  </span>
+                  <span className="pt-1 text-sm leading-relaxed">{step.replace("{nomineeCode}", nomineeCode)}</span>
+                </li>
+              ))}
+            </ol>
 
-                {/* Info */}
-                <div className="rounded-md border border-border bg-accent px-3 py-2">
-                  <p className="text-xs text-accent-foreground text-center">
-                    Make sure you have sufficient mobile money balance before voting
-                  </p>
-                </div>
-
-                <Button variant="default" className="w-full" onClick={() => handleClose(false)}>
-                  Got it!
-                </Button>
-              </>
-            )}
+            <Button className="w-full" onClick={() => handleClose(false)}>
+              Got it
+            </Button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("online")}
+              className="mx-auto inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-primary hover:underline dark:text-secondary"
+            >
+              <ArrowLeft className="size-4" />
+              Pay with Mobile Money or card instead
+            </button>
           </div>
         )}
       </DialogContent>
     </Dialog>
   );
 };
-
-function TabButton({
-  active,
-  icon,
-  label,
-  onClick,
-  disabled,
-}: {
-  active: boolean;
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-        active
-          ? "bg-background text-foreground shadow-sm"
-          : "text-muted-foreground hover:text-foreground",
-        disabled && "pointer-events-none opacity-50",
-      )}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
 
 export default VotingModal;

@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as categories from "../categories.js";
+import type * as contactMessages from "../contactMessages.js";
 import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
 import type * as env from "../env.js";
@@ -31,7 +32,10 @@ import type * as organizerProfiles from "../organizerProfiles.js";
 import type * as outlets from "../outlets.js";
 import type * as resend from "../resend.js";
 import type * as seed from "../seed.js";
+import type * as share from "../share.js";
 import type * as sms from "../sms.js";
+import type * as stats from "../stats.js";
+import type * as testimonials from "../testimonials.js";
 import type * as ticketValidation from "../ticketValidation.js";
 import type * as tickets from "../tickets.js";
 import type * as users from "../users.js";
@@ -48,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
   categories: typeof categories;
+  contactMessages: typeof contactMessages;
   crons: typeof crons;
   dashboard: typeof dashboard;
   env: typeof env;
@@ -68,7 +73,10 @@ declare const fullApi: ApiFromModules<{
   outlets: typeof outlets;
   resend: typeof resend;
   seed: typeof seed;
+  share: typeof share;
   sms: typeof sms;
+  stats: typeof stats;
+  testimonials: typeof testimonials;
   ticketValidation: typeof ticketValidation;
   tickets: typeof tickets;
   users: typeof users;

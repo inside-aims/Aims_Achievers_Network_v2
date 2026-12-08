@@ -1,19 +1,20 @@
-import React from 'react'
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import EventsListing from "@/components/features/events/events-listing";
-import {Metadata} from "next";
 
-export const metadata: Metadata = {
-  title: 'Events',
+export const metadata: Metadata = pageMetadata({
+  title: "Events",
   description:
-    'Discover upcoming and past award events, ceremonies, and programs designed to honor excellence across various categories.',
-}
+    "Live and past awards nights in Ghana. Vote for a nominee with Mobile Money, card or USSD, buy QR tickets, or nominate someone.",
+  path: "/events",
+});
 
-const Events = () => {
+export default function EventsPage() {
   return (
-    <div id={"events"} className="feature">
-      <EventsListing/>
-    </div >
-  )
+    // The listing reads ?show= from the URL, which needs a Suspense boundary
+    <Suspense>
+      <EventsListing />
+    </Suspense>
+  );
 }
-
-export default Events

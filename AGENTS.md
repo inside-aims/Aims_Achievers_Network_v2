@@ -1,3 +1,7 @@
+# Agent instructions
+
+Read `CLAUDE.md` first: it holds the project rules, design system and working style for every agent. Do not ask the user to repeat them.
+
 <!-- convex-ai-start -->
 This project uses [Convex](https://convex.dev) as its backend.
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { NewEventForm } from "@/components/features/dashboard/user/new-event/new-event-form"
 
-export const metadata: Metadata = { title: "New Event | AIMS Achievers Network" }
+export const metadata: Metadata = { title: "New Event | Aims Achievers Network" }
 
 export default async function NewEventPage({
   params,

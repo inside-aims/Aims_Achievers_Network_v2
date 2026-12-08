@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryNominees } from "@/components/features/dashboard/user/events/category-nominees";
 
-export const metadata: Metadata = { title: "Nominee Images | AIMS Achievers Network" };
+export const metadata: Metadata = { title: "Nominee Images | Aims Achievers Network" };
 
 export default async function CategoryNomineesPage({
   params,

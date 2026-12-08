@@ -3,7 +3,79 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Type scale: use these names instead of one-off sizes so every page matches.
+   Each size grows with the screen between a phone minimum and a desktop maximum.
+   Weights: display headings 300 (hero 400), titles and buttons 700, nav and labels 600, body 400. */
+@utility text-display-xl {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+@utility text-display-lg {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+@utility text-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+@utility text-display-sm {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.375rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+@utility text-title {
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+@utility text-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+@utility text-body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+@utility text-eyebrow {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
 :root {
+  --navy: oklch(0.3233 0.1025 253.8852);
+  --navy-foreground: oklch(1.0000 0 0);
+  /* Brand navy, same as --primary: navbar, footer, dark bands, highlighted cards and buttons all share it */
+  --ink: oklch(0.3233 0.1025 253.8852);
+  --ink-foreground: oklch(1.0000 0 0);
+  /* Partner brand (Xolace promo ribbon), taken from the Xolace wordmark */
+  --xolace-peach: oklch(0.83 0.09 60);
+  --xolace-pink: oklch(0.80 0.09 350);
+  --xolace-sky: oklch(0.83 0.09 205);
+  --cream: oklch(0.9846 0.0045 95.0000);
+  --vote: oklch(0.7227 0.1920 149.5793);
+  --vote-strong: oklch(0.5273 0.1371 150.0690);
+  --vote-soft: oklch(0.9624 0.0434 156.7430);
+  --ticket: oklch(0.8868 0.1822 95.3305);
+  --ticket-strong: oklch(0.5216 0.1076 87.5000);
+  --ticket-soft: oklch(0.9737 0.0471 97.0000);
+  --org: oklch(0.5800 0.1500 262.0000);
+  --org-strong: oklch(0.4700 0.1400 262.0000);
+  --org-soft: oklch(0.9300 0.0400 262.0000);
   --background: oklch(1.0000 0 0);
   --foreground: oklch(0.2177 0.0356 251.2935);
   --card: oklch(0.9653 0.0069 247.8959);
@@ -59,18 +131,32 @@
 }
 
 .dark {
+  --navy: oklch(0.3233 0.1025 253.8852);
+  --navy-foreground: oklch(1.0000 0 0);
+  --ink: oklch(0.1700 0.0300 252.0000);
+  --ink-foreground: oklch(1.0000 0 0);
+  --cream: oklch(0.2450 0.0360 250.0000);
+  --vote: oklch(0.7227 0.1920 149.5793);
+  --vote-strong: oklch(0.8000 0.1500 150.0000);
+  --vote-soft: oklch(0.3300 0.0700 152.0000);
+  --ticket: oklch(0.8868 0.1822 95.3305);
+  --ticket-strong: oklch(0.8600 0.1500 92.0000);
+  --ticket-soft: oklch(0.3300 0.0600 90.0000);
+  --org: oklch(0.6800 0.1400 262.0000);
+  --org-strong: oklch(0.8000 0.1000 262.0000);
+  --org-soft: oklch(0.3300 0.0700 262.0000);
   --background: oklch(0.2177 0.0356 251.2935);
   --foreground: oklch(0.9198 0.0098 252.8151);
   --card: oklch(0.2787 0.0367 249.2646);
   --card-foreground: oklch(0.9198 0.0098 252.8151);
   --popover: oklch(0.2177 0.0356 251.2935);
   --popover-foreground: oklch(0.9198 0.0098 252.8151);
-  --primary: oklch(0.3233 0.1025 253.8852);
-  --primary-foreground: oklch(1.0000 0 0);
+  --primary: oklch(0.8868 0.1822 95.3305);
+  --primary-foreground: oklch(0.2177 0.0356 251.2935);
   --secondary: oklch(0.8868 0.1822 95.3305);
   --secondary-foreground: oklch(0.2177 0.0356 251.2935);
   --muted: oklch(0.3478 0.0365 245.9241);
-  --muted-foreground: oklch(0.8169 0.0569 248.5261);
+  --muted-foreground: oklch(0.7900 0.0220 250.0000);
   --accent: oklch(0.2787 0.0367 249.2646);
   --accent-foreground: oklch(0.8868 0.1822 95.3305);
   --destructive: oklch(0.6368 0.2078 25.3313);
@@ -112,6 +198,23 @@
 }
 
 @theme inline {
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-cream: var(--cream);
+  --color-vote: var(--vote);
+  --color-vote-strong: var(--vote-strong);
+  --color-vote-soft: var(--vote-soft);
+  --color-ticket: var(--ticket);
+  --color-ticket-strong: var(--ticket-strong);
+  --color-ticket-soft: var(--ticket-soft);
+  --color-org: var(--org);
+  --color-org-strong: var(--org-strong);
+  --color-org-soft: var(--org-soft);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -174,6 +277,10 @@
 }
 
 @layer base {
+  /* Native anchor jumps (and Lenis off) stop below the sticky nav */
+  html {
+    scroll-padding-top: 88px;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -190,7 +297,7 @@
   /* Horizontal padding only - used by full-width landing sections
      that manage their own vertical rhythm */
   .feature-no {
-    @apply px-4 md:px-8 lg:px-16;
+    @apply mx-auto w-full max-w-[1440px] px-4 md:px-8 lg:px-16;
   }
 
   .parent-header {
@@ -288,3 +395,43 @@
   border-color: var(--border) !important;
 }
 
+
+@keyframes aan-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes aan-scan {
+  0%, 100% { top: 14%; }
+  50% { top: 82%; }
+}
+@keyframes aan-marquee-left {
+  to { transform: translateX(-50%); }
+}
+@keyframes aan-marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.aan-float { animation: aan-float 6s ease-in-out infinite; }
+.aan-scan { animation: aan-scan 2.4s ease-in-out infinite; }
+.aan-marquee-left { animation: aan-marquee-left 45s linear infinite; }
+.aan-marquee-right { animation: aan-marquee-right 45s linear infinite; }
+.aan-marquee:hover .aan-marquee-left,
+.aan-marquee:hover .aan-marquee-right { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .aan-float, .aan-scan, .aan-marquee-left, .aan-marquee-right { animation: none; }
+}
+@keyframes aan-tilt {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+.aan-tilt { animation: aan-tilt 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .aan-tilt { animation: none; }
+}
+
+/* Theme switch: the circular reveal is animated from script, so turn off the default cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

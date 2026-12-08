@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { EditEventLoader } from "@/components/features/dashboard/user/new-event/edit-event-loader"
 
-export const metadata: Metadata = { title: "Edit Event | AIMS Achievers Network" }
+export const metadata: Metadata = { title: "Edit Event | Aims Achievers Network" }
 
 export default async function EditEventPage({
   params,

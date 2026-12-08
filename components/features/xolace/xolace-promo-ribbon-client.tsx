@@ -2,21 +2,22 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 
 const WEBSITE = "https://www.xolaceinc.com/";
-const IOS =
-  "https://apps.apple.com/gh/app/xolace/id6761601429";
-const ANDROID =
-  "https://play.google.com/store/apps/details?id=com.xolaceincorg.xolace";
+const IOS = "https://apps.apple.com/gh/app/xolace/id6761601429";
+const ANDROID = "https://play.google.com/store/apps/details?id=com.xolaceincorg.xolace";
 
 const DISMISS_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+// Xolace's own pastel gradient, from the tokens in globals.css
+const XOLACE_GRADIENT = "linear-gradient(90deg, var(--xolace-peach), var(--xolace-pink), var(--xolace-sky))";
 
 const XolacePromoRibbonClient = ({ version }: { version: string }) => {
   const [hidden, setHidden] = useState(false);
 
-  // Resolve at click time: iOS → App Store, Android → Play, else → website hub.
-  // The static href below keeps the website hub as the no-JS / middle-click target.
+  // Resolve at click time: iOS → App Store, Android → Play, else → website.
+  // The static href keeps the website as the no-JS / middle-click target.
   const openTarget = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const ua = navigator.userAgent || "";
@@ -34,54 +35,51 @@ const XolacePromoRibbonClient = ({ version }: { version: string }) => {
   if (hidden) return null;
 
   return (
-    <div
-      role="region"
-      aria-label="A message from Xolace"
-      className="relative border-b border-border bg-muted/50"
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-10 py-2 text-center sm:gap-3 sm:px-6">
+    <div role="region" aria-label="A message from Xolace" className="relative overflow-hidden bg-muted font-body">
+      {/* Soft wash and a hairline in Xolace colours, so the ribbon reads as theirs without shouting */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-[0.16]" style={{ backgroundImage: XOLACE_GRADIENT }} />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-px opacity-70" style={{ backgroundImage: XOLACE_GRADIENT }} />
+
+      <a
+        href={WEBSITE}
+        onClick={openTarget}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group relative mx-auto flex max-w-[1440px] items-center justify-center gap-2.5 py-2 pl-4 pr-12 sm:gap-3 sm:pr-14 focus-visible:outline-none"
+      >
         <Image
-          src="/assets/images/campfire-mini.jpeg"
+          src="/brand/partners/xolace-mark.png"
           alt=""
           aria-hidden
-          width={28}
-          height={28}
-          className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-border/60"
+          width={93}
+          height={112}
+          className="h-7 w-auto shrink-0 drop-shadow-sm transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-6 motion-reduce:transition-none"
         />
-        <p className="text-xs leading-snug text-foreground/80 sm:text-sm">
-          <span className="font-serif sm:hidden">
-            Somewhere quiet to feel it out.{" "}
-          </span>
-          <span className="hidden font-serif sm:inline">
-            For the feelings that don&apos;t need a therapist, but don&apos;t
-            belong on a feed.{" "}
-          </span>
-          <span className="hidden text-muted-foreground md:inline">
-            Xolace is a quiet place to sit with what you&apos;re carrying.{" "}
+
+        <p className="min-w-0 truncate text-[13px] leading-snug text-foreground/80 sm:text-sm">
+          <span className="font-semibold text-foreground">Xolace</span>
+          <span aria-hidden className="mx-2 text-muted-foreground/60">·</span>
+          <span className="hidden min-[400px]:inline sm:hidden">Had a heavy day? Write it out.</span>
+          <span className="min-[400px]:hidden">Had a heavy day?</span>
+          <span className="hidden sm:inline">
+            Had a heavy day? Put it into words, see what keeps coming back, and know you&apos;re not alone.
           </span>
         </p>
-        <a
-          href={WEBSITE}
-          onClick={openTarget}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-foreground sm:text-sm"
-        >
-          <span className="relative">
-            <span className="sm:hidden">Get Xolace</span>
-            <span className="hidden sm:inline">Find your quiet</span>
-            <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-secondary transition-all duration-300 ease-out group-hover:w-full" />
-          </span>
-          <span aria-hidden>→</span>
-        </a>
-      </div>
+
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-foreground/15 bg-background/70 px-3 py-1 text-xs font-semibold text-foreground shadow-xs backdrop-blur transition-colors group-hover:border-foreground/30 group-hover:bg-background group-focus-visible:ring-2 group-focus-visible:ring-ring">
+          <span className="sm:hidden">Get it</span>
+          <span className="hidden sm:inline">Get the app</span>
+          <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
+        </span>
+      </a>
+
       <button
         type="button"
         onClick={dismiss}
         aria-label="Dismiss Xolace message"
-        className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4"
+        className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-4"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="size-3.5" />
       </button>
     </div>
   );

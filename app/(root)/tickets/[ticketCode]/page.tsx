@@ -10,6 +10,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Ticket · ${ticketCode.toUpperCase()}`,
     description: "View your event ticket details and QR code.",
+    // A ticket page holds one buyer's QR code: never index it
+    robots: { index: false, follow: false },
   };
 }
 

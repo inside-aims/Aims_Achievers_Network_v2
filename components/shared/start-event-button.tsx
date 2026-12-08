@@ -85,7 +85,7 @@ export default function StartEventButton({
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-lg">
           {status === "success" ? (
             <div className="flex flex-col items-center text-center py-6">
               <span className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">

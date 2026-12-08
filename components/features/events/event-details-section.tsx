@@ -95,6 +95,15 @@ const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
+// True when the organizer has filled in anything worth showing
+export function hasEventDetails(d: EventDetails) {
+  return Boolean(
+    d.agenda.length || d.lineup.length || d.dressCode || d.ageRestriction || d.venueNotes ||
+      d.refundPolicy || d.termsNote || d.contactEmail || d.contactPhone ||
+      d.socialLinks.length || d.faqs.length || d.sponsors.length,
+  );
+}
+
 const EventDetailsSection = ({ details }: { details: EventDetails }) => {
   const goodToKnow = [
     details.dressCode && { icon: Shirt, label: "Dress Code", value: details.dressCode },

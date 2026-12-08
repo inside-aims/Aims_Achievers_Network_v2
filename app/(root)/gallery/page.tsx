@@ -1,11 +1,13 @@
+import { pageMetadata } from "@/lib/seo";
 import Gallery from "@/components/features/gallery/gallery";
 import {Metadata} from "next";
 
-export const metadata: Metadata = {
-  title: 'Gallery',
+export const metadata: Metadata = pageMetadata({
+  title: "Gallery",
   description:
-    'Explore highlights from past award ceremonies, events, and memorable moments celebrating excellence and achievement.',
-}
+    "Photos from awards nights run on Aims Achievers Network: red carpets, winners, performances and the people behind them.",
+  path: "/gallery",
+});
 
 const GalleryPage = () => {
   return(
